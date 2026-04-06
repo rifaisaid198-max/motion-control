@@ -1,1 +1,1040 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VORTEX Motion Control</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --bg: #0a0c12;
+      --panel: #10131c;
+      --border: #1e2435;
+      --accent: #4f6ef7;
+      --accent2: #7c3aed;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --glow: 0 0 20px rgba(79,110,247,0.3);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Animated grid background ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,110,247,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,110,247,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Top nav ── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px;
+      background: rgba(10,12,18,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-ring {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: var(--glow);
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 20px rgba(79,110,247,0.3); }
+      50% { box-shadow: 0 0 35px rgba(79,110,247,0.6); }
+    }
+
+    .brand-text h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fff;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .kling-badge {
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-left: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .settings-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Main layout ── */
+    main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 20px;
+      padding: 24px 28px;
+      max-width: 1300px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Panel ── */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    /* ── Form elements ── */
+    .form-group { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(79,110,247,0.15);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder { color: var(--muted); }
+
+    /* ── CFG Slider ── */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type=range] {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(79,110,247,0.5);
+    }
+
+    .slider-val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      color: var(--accent);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    /* ── Generate button ── */
+    .btn-generate {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-generate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-generate:hover::before { opacity: 1; }
+    .btn-generate:hover { transform: translateY(-1px); box-shadow: var(--glow); }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Right panel ── */
+    .right-col { display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── Media upload area ── */
+    .media-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .media-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reset-btn {
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: var(--danger);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover { background: rgba(239,68,68,0.2); }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      aspect-ratio: 9/16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent);
+      background: rgba(79,110,247,0.05);
+    }
+
+    .upload-zone.has-file {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .upload-zone input[type=file] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 28px;
+      opacity: 0.4;
+    }
+
+    .upload-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .upload-label span {
+      display: block;
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 13px;
+    }
+
+    .preview-img, .preview-vid {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .file-name {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.7);
+      color: #fff;
+      font-size: 10px;
+      padding: 6px 8px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ── Result area ── */
+    .result-area {
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .status-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.03);
+      border-left: 3px solid var(--accent);
+    }
+
+    .status-card.success { border-left-color: var(--success); }
+    .status-card.error { border-left-color: var(--danger); }
+    .status-card.processing { border-left-color: var(--accent); }
+
+    .status-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .status-info h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .status-info p {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: monospace;
+    }
+
+    .status-badge {
+      margin-left: auto;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    .status-badge.processing {
+      background: rgba(79,110,247,0.2);
+      color: var(--accent);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-badge.success { background: rgba(34,197,94,0.2); color: var(--success); }
+    .status-badge.error { background: rgba(239,68,68,0.2); color: var(--danger); }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Video result ── */
+    .video-result {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .video-result video {
+      width: 100%;
+      display: block;
+      max-height: 480px;
+    }
+
+    .video-actions {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    .btn-download {
+      flex: 1;
+      padding: 10px;
+      background: var(--success);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-download:hover { opacity: 0.85; }
+
+    /* ── Settings modal ── */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .overlay.open { display: flex; }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      width: 400px;
+      max-width: 90vw;
+      animation: modal-in 0.3s ease;
+    }
+
+    @keyframes modal-in {
+      from { opacity: 0; transform: scale(0.95) translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .modal h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .voucher-input-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .voucher-input {
+      width: 100%;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      padding: 12px 44px 12px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .voucher-input:focus { border-color: var(--accent); }
+
+    .toggle-vis {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      padding: 11px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-cancel:hover { color: var(--text); }
+
+    .btn-save {
+      flex: 2;
+      padding: 11px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-save:hover { opacity: 0.9; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 999;
+      animation: toast-in 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 340px;
+    }
+
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.success { border-left: 3px solid var(--success); }
+
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+      .media-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ── -->
+<nav>
+  <div class="brand">
+    <div class="logo-ring">VX</div>
+    <div class="brand-text">
+      <h1>VORTEX <span style="color:var(--accent)">MOTION</span> CONTROL</h1>
+      <p>Powered by Kling 2.6 <span class="kling-badge">AI</span></p>
+    </div>
+  </div>
+  <button class="settings-btn" onclick="openSettings()">
+    ⚙️ Settings &nbsp; ▾
+  </button>
+</nav>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Left: Controls -->
+  <div class="panel">
+    <p class="panel-title">⚡ Configuration</p>
+
+    <div class="form-group">
+      <label>AI Model</label>
+      <select id="modelSelect">
+        <option value="std">⚡ Kling 2.6 Standard</option>
+        <option value="pro">💎 Kling 2.6 Pro</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Output Orientation</label>
+      <select id="orientationSelect">
+        <option value="video">📐 Match Video (Max 30s)</option>
+        <option value="portrait">📱 Portrait (9:16)</option>
+        <option value="landscape">🖥️ Landscape (16:9)</option>
+        <option value="square">⬜ Square (1:1)</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>CFG Scale (Guidance)</label>
+      <div class="slider-row">
+        <input type="range" id="cfgSlider" min="0" max="1" step="0.05" value="0.5"
+          oninput="document.getElementById('cfgVal').textContent = parseFloat(this.value).toFixed(2)"/>
+        <span class="slider-val" id="cfgVal">0.50</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Motion Prompt (Optional)</label>
+      <textarea id="promptInput" placeholder="Describe the desired motion or style..."></textarea>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="startGenerate()">
+      <span id="btnIcon">🌀</span>
+      <span id="btnText">GENERATE</span>
+    </button>
+  </div>
+
+  <!-- Right: Media + Result -->
+  <div class="right-col">
+
+    <!-- Media References -->
+    <div class="panel">
+      <div class="media-header">
+        <h2>🖼️ Media References</h2>
+        <button class="reset-btn" onclick="resetMedia()">↺ Reset Media</button>
+      </div>
+
+      <div class="media-grid">
+        <!-- Image Upload -->
+        <div class="upload-zone" id="imageZone">
+          <input type="file" id="imageInput" accept="image/*" onchange="handleImage(event)" />
+          <div class="upload-icon">👤</div>
+          <div class="upload-label">
+            <span>Character Image</span>
+            JPG / PNG<br/>Max 10MB
+          </div>
+        </div>
+
+        <!-- Video Upload -->
+        <div class="upload-zone" id="videoZone">
+          <input type="file" id="videoInput" accept="video/*" onchange="handleVideo(event)" />
+          <div class="upload-icon">🎬</div>
+          <div class="upload-label">
+            <span>Motion Reference</span>
+            MP4 / MOV<br/>3–30 detik
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="panel result-area" id="resultArea">
+      <!-- Status & video result appear here -->
+    </div>
+
+  </div>
+</main>
+
+<!-- ── Settings Modal ── -->
+<div class="overlay" id="settingsOverlay" onclick="closeSettings(event)">
+  <div class="modal">
+    <h2>⚙️ SETTINGS</h2>
+    <p>Masukkan voucher akses kamu untuk mengaktifkan fitur generate video.</p>
+
+    <div class="voucher-input-wrap">
+      <input type="password" class="voucher-input" id="voucherInput"
+        placeholder="Masukkan voucher kamu..." />
+      <button class="toggle-vis" onclick="toggleVis()">👁️</button>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeSettingsDirect()">Batal</button>
+      <button class="btn-save" onclick="saveVoucher()">SIMPAN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let voucher = localStorage.getItem('vortex_voucher') || '';
+  let currentModel = 'std';
+  let pollingInterval = null;
+
+  // ── Settings ──
+  function openSettings() {
+    document.getElementById('voucherInput').value = voucher;
+    document.getElementById('settingsOverlay').classList.add('open');
+  }
+
+  function closeSettings(e) {
+    if (e.target === document.getElementById('settingsOverlay')) closeSettingsDirect();
+  }
+
+  function closeSettingsDirect() {
+    document.getElementById('settingsOverlay').classList.remove('open');
+  }
+
+  function saveVoucher() {
+    const val = document.getElementById('voucherInput').value.trim();
+    if (!val) { showToast('Voucher tidak boleh kosong!', 'error'); return; }
+    voucher = val;
+    localStorage.setItem('vortex_voucher', voucher);
+    closeSettingsDirect();
+    showToast('✅ Voucher berhasil disimpan!', 'success');
+  }
+
+  function toggleVis() {
+    const inp = document.getElementById('voucherInput');
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+  }
+
+  // ── Media Handling ──
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const zone = document.getElementById('imageZone');
+    zone.classList.add('has-file');
+    const existing = zone.querySelector('.preview-img');
+    if (existing) existing.remove();
+    const img = document.createElement('img');
+    img.className = 'preview-img';
+    img.src = URL.createObjectURL(file);
+    const label = document.createElement('div');
+    label.className = 'file-name';
+    label.textContent = file.name;
+    const oldLabel = zone.querySelector('.file-name');
+    if (oldLabel) oldLabel.remove();
+    zone.appendChild(img);
+    zone.appendChild(label);
+  }
+
+  function handleVideo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const zone = document.getElementById('videoZone');
+    zone.classList.add('has-file');
+    const existing = zone.querySelector('.preview-vid');
+    if (existing) existing.remove();
+    const vid = document.createElement('video');
+    vid.className = 'preview-vid';
+    vid.src = URL.createObjectURL(file);
+    vid.muted = true;
+    vid.loop = true;
+    vid.autoplay = true;
+    const label = document.createElement('div');
+    label.className = 'file-name';
+    label.textContent = file.name;
+    const oldLabel = zone.querySelector('.file-name');
+    if (oldLabel) oldLabel.remove();
+    zone.appendChild(vid);
+    zone.appendChild(label);
+  }
+
+  function resetMedia() {
+    ['imageZone', 'videoZone'].forEach(id => {
+      const zone = document.getElementById(id);
+      zone.classList.remove('has-file');
+      zone.querySelectorAll('.preview-img, .preview-vid, .file-name').forEach(el => el.remove());
+    });
+    document.getElementById('imageInput').value = '';
+    document.getElementById('videoInput').value = '';
+    document.getElementById('resultArea').innerHTML = '';
+    if (pollingInterval) clearInterval(pollingInterval);
+  }
+
+  // ── Generate ──
+  async function startGenerate() {
+    if (!voucher) {
+      openSettings();
+      showToast('⚠️ Masukkan voucher terlebih dahulu!', 'error');
+      return;
+    }
+
+    const imageFile = document.getElementById('imageInput').files[0];
+    const videoFile = document.getElementById('videoInput').files[0];
+
+    if (!imageFile) { showToast('Upload gambar karakter dulu!', 'error'); return; }
+    if (!videoFile) { showToast('Upload video referensi dulu!', 'error'); return; }
+
+    currentModel = document.getElementById('modelSelect').value;
+    const orientation = document.getElementById('orientationSelect').value;
+    const cfg = document.getElementById('cfgSlider').value;
+    const prompt = document.getElementById('promptInput').value;
+
+    // Set loading state
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    document.getElementById('btnIcon').innerHTML = '<div class="spinner"></div>';
+    document.getElementById('btnText').textContent = 'MEMPROSES...';
+
+    setStatus('processing', '🌀', 'Mengirim ke server...', 'Preparing payload...', 'UPLOADING');
+
+    try {
+      const form = new FormData();
+      form.append('image', imageFile);
+      form.append('video', videoFile);
+      form.append('voucher', voucher);
+      form.append('model', currentModel);
+      form.append('orientation', orientation);
+      form.append('cfg_scale', cfg);
+      form.append('prompt', prompt);
+
+      const res = await fetch('/api/generate', { method: 'POST', body: form });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || 'Generate gagal');
+
+      const taskId = data.task_id;
+      setStatus('processing', '⏳', 'Task Berhasil Dibuat', `Task ID: ${taskId}`, 'PROCESSING');
+
+      // Mulai polling
+      startPolling(taskId);
+
+    } catch (err) {
+      setStatus('error', '❌', 'Task Gagal', err.message, 'FAILED');
+      resetBtn();
+      showToast('❌ ' + err.message, 'error');
+    }
+  }
+
+  function startPolling(taskId) {
+    let attempts = 0;
+    const maxAttempts = 60; // Max 5 menit (5 detik x 60)
+
+    pollingInterval = setInterval(async () => {
+      attempts++;
+      if (attempts > maxAttempts) {
+        clearInterval(pollingInterval);
+        setStatus('error', '⏱️', 'Timeout', 'Proses terlalu lama, coba lagi.', 'TIMEOUT');
+        resetBtn();
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/status/${currentModel}/${taskId}`, {
+          headers: { 'x-voucher': voucher }
+        });
+        const data = await res.json();
+
+        const status = (data.status || '').toLowerCase();
+        const generated = data.generated || [];
+
+        setStatus('processing', '⏳',
+          `Generating... (${attempts * 5}s)`,
+          `Status: ${data.status || 'unknown'} | Task: ${taskId}`,
+          'PROCESSING'
+        );
+
+        if (status === 'completed' || status === 'succeeded' || status === 'done' || status === 'success') {
+          clearInterval(pollingInterval);
+          resetBtn();
+
+          if (generated.length > 0) {
+            const videoUrl = generated[0].url || generated[0];
+            showVideo(videoUrl, taskId);
+          } else {
+            setStatus('error', '⚠️', 'Selesai tapi tidak ada video', 'Coba generate ulang.', 'EMPTY');
+          }
+        } else if (status === 'failed' || status === 'error') {
+          clearInterval(pollingInterval);
+          resetBtn();
+          setStatus('error', '❌', 'Generate Gagal', data.message || 'Freepik menolak request.', 'FAILED');
+        }
+
+      } catch (err) {
+        console.warn('Polling error:', err.message);
+      }
+    }, 5000);
+  }
+
+  function showVideo(url, taskId) {
+    const area = document.getElementById('resultArea');
+    area.innerHTML = `
+      <div class="status-card success">
+        <span class="status-icon">✅</span>
+        <div class="status-info">
+          <h3>Video Berhasil Dibuat!</h3>
+          <p>Task: ${taskId}</p>
+        </div>
+        <span class="status-badge success">DONE</span>
+      </div>
+      <div class="video-result">
+        <video controls autoplay loop>
+          <source src="${url}" type="video/mp4"/>
+        </video>
+        <div class="video-actions">
+          <a href="${url}" download="vortex-motion-${Date.now()}.mp4" style="flex:1;text-decoration:none;">
+            <button class="btn-download" style="width:100%">⬇️ DOWNLOAD VIDEO</button>
+          </a>
+        </div>
+      </div>
+    `;
+    showToast('🎉 Video selesai dibuat!', 'success');
+  }
+
+  function setStatus(type, icon, title, detail, badge) {
+    const area = document.getElementById('resultArea');
+    const badgeClass = type === 'error' ? 'error' : type === 'success' ? 'success' : 'processing';
+    area.innerHTML = `
+      <div class="status-card ${type}">
+        <span class="status-icon">${icon}</span>
+        <div class="status-info">
+          <h3>${title}</h3>
+          <p>${detail}</p>
+        </div>
+        <span class="status-badge ${badgeClass}">${badge}</span>
+      </div>
+    `;
+  }
+
+  function resetBtn() {
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = false;
+    document.getElementById('btnIcon').textContent = '🌀';
+    document.getElementById('btnText').textContent = 'GENERATE';
+  }
+
+  // ── Toast ──
+  function showToast(msg, type = 'success') {
+    const old = document.querySelector('.toast');
+    if (old) old.remove();
+    const t = document.createElement('div');
+    t.className = `toast ${type}`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 4000);
+  }
+
+  // Tampilkan settings jika belum ada voucher
+  window.onload = () => {
+    if (!voucher) {
+      setTimeout(() => {
+        openSettings();
+      }, 800);
+    }
+  };
+</script>
+</body>
+</html>
